@@ -3,21 +3,27 @@ import assert from 'node:assert/strict';
 import { BASE, ROUTES, validatePaymentChallenge } from '../lib/payment-policy.mjs';
 
 const NETWORK = 'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp';
+const BASE_NETWORK = 'eip155:8453';
 const USDC = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
-const PAY_TO = '22PpHwVGiikZMJKPLjMmbaUhfkoLG6J28NjJurbsM2g1';
+const BASE_USDC = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913';
+const PAY_TO = 'GFJi5pZX5TDsSh8bZM2wo4WaCYabzZw16G17VqiSNGnh';
+const EVM_PAY_TO = '0x66999517c519eDE00e6092ec066D1D8194023f22';
 
 function makeChallenge(route, amount) {
   return {
     x402Version: 2,
     resource: { url: BASE + route },
-    accepts: [{ scheme: 'exact', network: NETWORK, amount, asset: USDC, payTo: PAY_TO, maxTimeoutSeconds: 300 }],
+    accepts: [
+      { scheme: 'exact', network: BASE_NETWORK, amount, asset: BASE_USDC, payTo: EVM_PAY_TO, maxTimeoutSeconds: 300 },
+      { scheme: 'exact', network: NETWORK, amount, asset: USDC, payTo: PAY_TO, maxTimeoutSeconds: 300 },
+    ],
   };
 }
 
 test('accepts exactly the configured prices for the allowlisted routes', () => {
   for (const route of Object.values(ROUTES)) {
     const challenge = makeChallenge(route.path, route.amount);
-    assert.equal(validatePaymentChallenge(challenge, BASE + route.path), challenge.accepts[0]);
+    assert.equal(validatePaymentChallenge(challenge, BASE + route.path), challenge.accepts[1]);
   }
 });
 
