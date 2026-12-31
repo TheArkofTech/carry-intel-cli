@@ -1,6 +1,6 @@
 # Carry-Intel Proprietary Data License 1.0
 
-**Effective: 2026-10-12 · Licensor: TheArkofTech · Product: carry-intel API & MCP (all endpoints under https://devbox.tail873466.ts.net:10000)**
+**Effective: 2026-10-12 · Licensor: TheArkofTech · Product: carry-intel API & MCP (all endpoints under https://api.defi402.xyz)**
 
 ## 1. Grant
 Each settled x402 payment grants the buyer a **non-exclusive, non-transferable, revocable** license to the data in that response, for the buyer's own use only.

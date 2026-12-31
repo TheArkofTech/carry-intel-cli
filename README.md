@@ -12,9 +12,16 @@ npx github:TheArkofTech/carry-intel-cli <command>
 | Command | Price | What you get |
 |---|---|---|
 | `free` | **$0.00** | Previous published digest; response names the sample and latest-report dates |
-| `digest` | $0.02 | Latest daily settled-prints funding digest (markdown) |
-| `verdicts` | $0.10 | Current EDGE/BASELINE/NEG funding classifications per tracked leg + basis gates; not proof of a position |
-| `opportunities` | $0.50 | Funding candidates ranked by spot-liquidity screen; depth/fees/slippage/basis/execution unchecked |
+| `digest` | $0.01 | Latest daily settled-prints funding digest (markdown) |
+| `pretradeGate` | $0.01 | Deterministic Hyperliquid pre-trade hedge/L2 slippage & Solana mint safety gate |
+| `diagnose` | $0.01 | Live SSRF-safe x402 v2 endpoint & PAYMENT-REQUIRED compliance auditor |
+| `hubBrief` | $0.02 | Converged `x402.help` Agent Hub brief & deterministic routing matrix |
+| `verdicts` | $0.02 | Current EDGE/BASELINE/NEG funding classifications per tracked leg + basis & L2 depth |
+| `anomalies` | $0.02 | Hyperliquid 177-market extreme funding & mark-vs-oracle dislocation feed |
+| `jupiterLendHeat` | $0.02 | Solana Jupiter Lend 89-vault liquidation heat summary |
+| `jupiterLendVaults` | $0.03 | Full 89-vault Solana Jupiter Lend sorted risk table |
+| `opportunities` | $0.05 | Full-universe spot-hedgeable carry scan with L2 depth & Maker/Taker payback days |
+| `alphaBundle` | $0.05 | Unified verdicts + top-5 Jupiter Lend vaults + top-10 HL anomalies |
 | `balance` | free | Your buyer wallet's USDC balance |
 | `mcp-config` | free | JSON config to add this server to any MCP client |
 | `license` | free | Proprietary Data License (no-resale; operator-verifiable HMAC watermark) |
@@ -35,14 +42,15 @@ Or set a different local wallet file: `CARRY_WALLET=/path/to/wallet.json`.
 
 ## Same product, other surfaces
 
-- **Remote MCP:** `{"mcpServers":{"carry-intel":{"url":"https://devbox.tail873466.ts.net:10000/mcp"}}}` — listed in the official MCP registry as `io.github.TheArkofTech/carry-intel`
-- **Read-only MCP Console App:** optional UI endpoint at `https://devbox.tail873466.ts.net:10000/mcp/carry-console`, separate from the standard server and not included in `mcp-config`. Configure MCP Apps-capable clients:
+- **Web Portals & Agent Hub:** [x402.help](https://x402.help) (troubleshooting, interactive 402 decoder, `$19/mo` Converged Agent Hub & `$29` Starter Kit), [defi402.xyz](https://defi402.xyz), and [carryintel.xyz](https://carryintel.xyz)
+- **Remote MCP:** `{"mcpServers":{"carry-intel":{"url":"https://api.defi402.xyz/mcp"}}}` — listed in the official MCP registry as `io.github.TheArkofTech/carry-intel`
+- **Read-only MCP Console App:** optional UI endpoint at `https://api.defi402.xyz/mcp/carry-console`, separate from the standard server and not included in `mcp-config`. Configure MCP Apps-capable clients:
   ```json
-  {"mcpServers":{"carry-console":{"url":"https://devbox.tail873466.ts.net:10000/mcp/carry-console"}}}
+  {"mcpServers":{"carry-console":{"url":"https://api.defi402.xyz/mcp/carry-console"}}}
   ```
-  `carry_opportunities_ui` renders the same $0.50 scan. The current tool schema accepts only `ui_refresh`; payment authorization uses the HTTP `PAYMENT-SIGNATURE` header, never tool arguments. The app does not sign payments or execute trades.
-- **Raw HTTP/x402:** `https://devbox.tail873466.ts.net:10000` (see `/llms.txt`)
-- **Track record:** https://github.com/TheArkofTech/hl-carry-public — daily settled prints and evidence boundaries. The latest [`/verify`](https://devbox.tail873466.ts.net:10000/verify) observation at `2026-10-14T02:53:24.440Z` asserted a live position while returning an empty `perp_positions` list; do not infer open positions or strategy returns from this CLI.
+  `carry_opportunities_ui` renders the same `$0.05` scan. The current tool schema accepts only `ui_refresh`; payment authorization uses the HTTP `PAYMENT-SIGNATURE` header (or `Authorization: Bearer ck_...`), never tool arguments. The app does not sign payments or execute trades.
+- **Raw HTTP/x402:** `https://api.defi402.xyz` (see `/llms.txt` and `/pricing`)
+- **Track record:** https://github.com/TheArkofTech/hl-carry-public — daily settled prints and evidence boundaries ([`/verify`](https://api.defi402.xyz/verify)).
 
 ## Why pay for data that comes from a public API?
 
@@ -50,4 +58,4 @@ Annualization uses the current hourly funding rate × 24 × 365 and is gross, no
 
 ## License
 
-Purchased data is licensed for the buyer's own use — no resale, no re-serving. Responses carry a server-generated HMAC watermark linked to settlement; its verification secret is not public, so buyers cannot independently validate it. See `license` command or https://devbox.tail873466.ts.net:10000/license.
+Purchased data is licensed for the buyer's own use — no resale, no re-serving. Responses carry a server-generated HMAC watermark linked to settlement; its verification secret is not public, so buyers cannot independently validate it. See `license` command or https://api.defi402.xyz/license.
