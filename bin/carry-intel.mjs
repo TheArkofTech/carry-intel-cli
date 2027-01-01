@@ -1,17 +1,27 @@
 #!/usr/bin/env node
 /**
- * carry-intel CLI — buy Hyperliquid funding-carry intelligence per call via x402.
+ * carry-intel CLI — cross-chain Hyperliquid carry, Base Morpho/Aave & Solana Jupiter Lend intelligence via x402 v2.
  *
- *   carry-intel verdicts       $0.10 — live verdicts + tracked status (sizes redacted by default)
- *   carry-intel opportunities  $0.50 — full-universe spot-liquidity-screened scan
- *   carry-intel digest         $0.02 — latest daily settled-prints digest
- *   carry-intel free           FREE  — previous published digest (sample/latest dates included)
- *   carry-intel balance               — buyer float + treasury revenue
- *   carry-intel mcp-config            — print MCP client config for this server
+ *   carry-intel digest                $0.01 — latest daily settled-prints digest
+ *   carry-intel pretradeGate          $0.01 — Hyperliquid basis/L2 + Base/Solana pre-trade safety gate
+ *   carry-intel baseLendingRisk       $0.01 — Base Morpho Blue + Aave V3 utilization & LLTV cliffs
+ *   carry-intel diagnose              $0.01 — live SSRF-safe x402 v2 compliance auditor
+ *   carry-intel verdicts              $0.02 — live Hyperliquid carry verdicts + basis & L2 depth
+ *   carry-intel anomalies             $0.02 — 177-market extreme funding & mark-vs-oracle dislocations
+ *   carry-intel baseLendingMarkets    $0.02 — granular per-pool Base Morpho/Aave borrow & supply table
+ *   carry-intel jupiterLendHeat       $0.02 — Solana Jupiter Lend 89-vault liquidation heat summary
+ *   carry-intel jupiterLendVaults     $0.02 — full 89-vault Solana Jupiter Lend risk array
+ *   carry-intel opportunities         $0.03 — full-universe spot-hedgeable carry scan + payback days
+ *   carry-intel alphaBundle           $0.03 — unified verdicts + top vaults + top HL anomalies
+ *   carry-intel stressAudit           $0.35 — cross-venue portfolio stress audit (-10%/-25%/-50% shocks)
+ *   carry-intel institutionalDossier  $0.85 — full cross-venue correlation & Kelly sizing dossier
+ *   carry-intel free                  $0.00 — previous published digest (no wallet needed)
+ *   carry-intel balance                     — buyer float (USDC) via public Solana RPC
+ *   carry-intel mcp-config                  — print canonical xyz.defi402/carry-intel MCP config
+ *   carry-intel license                     — print current license terms (<$10M / >=$10M / Whitelabel)
  *
- * Wallet: file with JSON array of 32/64 bytes (Solana keypair). Path via
- *   CARRY_WALLET env or --wallet flag. Default: ~/.carry-intel/wallet.json
- * No account. No API key. Payment settles on-chain via the x402 facilitator.
+ * Wallet: JSON array of 32/64 bytes (Solana keypair). Path via CARRY_WALLET env or --wallet flag.
+ * Default: ~/.carry-intel/wallet.json. Want 15 free calls with no wallet? POST https://api.defi402.xyz/signup/free-key
  */
 import fs from 'fs';
 import os from 'os';
@@ -44,13 +54,19 @@ async function paidFetch(route, wp) {
   const core = x402Client.fromConfig({ schemes: [] });
   registerExactSvmScheme(core, { signer });
   const http = new x402HTTPClient(core);
-  const url = BASE + route;
-  let r = await fetch(url, { redirect: 'error' });
+  const url = BASE + route.path;
+  const baseInit = route.method === 'POST'
+    ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}', redirect: 'error' }
+    : { method: 'GET', redirect: 'error' };
+  let r = await fetch(url, baseInit);
   if (r.status === 402) {
     const pr = http.getPaymentRequiredResponse((n) => r.headers.get(n));
     validatePaymentChallenge(pr, url);
     const payload = await http.createPaymentPayload(pr);
-    r = await fetch(url, { headers: http.encodePaymentSignatureHeader(payload), redirect: 'error' });
+    r = await fetch(url, {
+      ...baseInit,
+      headers: { ...(baseInit.headers || {}), ...http.encodePaymentSignatureHeader(payload) },
+    });
   }
   if (r.status === 402) throw new Error('payment rejected — check wallet USDC balance (Solana)');
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -66,18 +82,31 @@ async function main() {
   const wp = walletPath(args);
 
   if (!cmd || cmd === 'help') {
-    console.log(`carry-intel — Hyperliquid funding-carry intelligence, per call via x402
+    console.log(`carry-intel — Hyperliquid carry, Base Morpho/Aave & Solana Jupiter Lend intelligence via x402 v2
 
-  verdicts       $0.10  live verdicts + tracked status; exact position sizes redacted by default
-  opportunities  $0.50  positive-funding candidates screened by USDC spot pair and 24h volume ≥ $10k
-  digest         $0.02  latest daily settled-prints digest (markdown)
-  free           $0.00  previous published digest — sample and latest dates included
-  balance               buyer float (USDC) via public RPC
-  mcp-config            JSON config to add this server to any MCP client
-  license               data license terms (no-resale, operator-side HMAC watermark)
+  free                  $0.00  previous published settled-prints digest (zero auth)
+  digest                $0.01  latest daily settled-prints funding digest (markdown)
+  pretradeGate          $0.01  Hyperliquid basis/L2 & Base/Solana pre-trade safety gate
+  baseLendingRisk       $0.01  Base Morpho Blue + Aave V3 utilization & LLTV cliffs
+  diagnose              $0.01  SSRF-safe x402 v2 compliance auditor (A-F)
+  verdicts              $0.02  live Hyperliquid carry verdicts + basis & L2 depth
+  anomalies             $0.02  177-market extreme funding & mark-vs-oracle dislocations
+  baseLendingMarkets    $0.02  per-pool Base Morpho Blue & Aave V3 borrow/supply table
+  jupiterLendHeat       $0.02  Solana Jupiter Lend 89-vault liquidation heat summary
+  jupiterLendVaults     $0.02  full 89-vault Solana Jupiter Lend risk array
+  hubBrief              $0.02  x402.help Agent Hub brief & routing matrix
+  providers             $0.02  empirical Grade-A mainnet x402 provider directory
+  opportunities         $0.03  full-universe spot-hedgeable carry scan + payback days
+  alphaBundle           $0.03  unified verdicts + top vaults + top HL anomalies
+  stressAudit           $0.35  cross-venue portfolio stress audit (-10%/-25%/-50% shocks)
+  institutionalDossier  $0.85  full cross-venue correlation & Kelly sizing dossier
+  balance                      buyer float (USDC) via public Solana RPC
+  mcp-config                   JSON config for canonical xyz.defi402/carry-intel MCP
+  license                      data license terms (<$10M Free / >=$10M Commercial / Whitelabel)
 
 Env: CARRY_WALLET (keypair JSON path, default ~/.carry-intel/wallet.json)
-Free sample: ${BASE}/carry/digest/free — no payment needed.`);
+15 Free Calls (No Wallet): POST ${BASE}/signup/free-key
+Free Sample: ${BASE}/carry/digest/free — no payment needed.`);
     return;
   }
 
@@ -115,7 +144,7 @@ Free sample: ${BASE}/carry/digest/free — no payment needed.`);
 
   const route = ROUTES[cmd];
   if (!route) { console.error(`unknown command: ${cmd} (try 'help')`); process.exit(1); }
-  const { body, provenance } = await paidFetch(route.path, wp);
+  const { body, provenance } = await paidFetch(route, wp);
   const text = typeof body === 'string' ? body : JSON.stringify(body, null, 2);
   console.log(text);
   if (provenance) console.error(`\n[operator-side HMAC watermark; not independently buyer-verifiable: ${provenance}]`);

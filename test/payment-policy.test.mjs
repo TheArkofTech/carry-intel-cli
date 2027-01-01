@@ -20,6 +20,27 @@ function makeChallenge(route, amount) {
   };
 }
 
+test('ROUTES match current live pricing ($0.01-$0.03 micro + $0.35 Stress Audit + $0.85 Institutional Dossier)', () => {
+  assert.equal(ROUTES.digest.amount, '10000');
+  assert.equal(ROUTES.pretradeGate.amount, '10000');
+  assert.equal(ROUTES.baseLendingRisk.amount, '10000');
+  assert.equal(ROUTES.diagnose.amount, '10000');
+  assert.equal(ROUTES.verdicts.amount, '20000');
+  assert.equal(ROUTES.anomalies.amount, '20000');
+  assert.equal(ROUTES.baseLendingMarkets.amount, '20000');
+  assert.equal(ROUTES.jupiterLendHeat.amount, '20000');
+  assert.equal(ROUTES.jupiterLendVaults.amount, '20000');
+  assert.equal(ROUTES.hubBrief.amount, '20000');
+  assert.equal(ROUTES.providers.amount, '20000');
+  assert.equal(ROUTES.opportunities.amount, '30000');
+  assert.equal(ROUTES.alphaBundle.amount, '30000');
+  assert.equal(ROUTES.stressAudit.amount, '350000');
+  assert.equal(ROUTES.institutionalDossier.amount, '850000');
+  for (const route of Object.values(ROUTES)) {
+    assert.notEqual(route.amount, '50000', `${route.path} must not use stale $0.05 (50000) pricing`);
+  }
+});
+
 test('accepts exactly the configured prices for the allowlisted routes', () => {
   for (const route of Object.values(ROUTES)) {
     const challenge = makeChallenge(route.path, route.amount);
