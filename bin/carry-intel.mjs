@@ -1,27 +1,37 @@
 #!/usr/bin/env node
 /**
- * carry-intel CLI — cross-chain Hyperliquid carry, Base Morpho/Aave & Solana Jupiter Lend intelligence via x402 v2.
+ * carry-intel CLI — 22 paid routes ($0.002–$0.85) for Hyperliquid carry, Base Morpho/Aave, Solana Jupiter Lend & x402 v2 intelligence.
  *
- *   carry-intel digest                $0.01 — latest daily settled-prints digest
- *   carry-intel pretradeGate          $0.01 — Hyperliquid basis/L2 + Base/Solana pre-trade safety gate
- *   carry-intel baseLendingRisk       $0.01 — Base Morpho Blue + Aave V3 utilization & LLTV cliffs
- *   carry-intel diagnose              $0.01 — live SSRF-safe x402 v2 compliance auditor
- *   carry-intel verdicts              $0.02 — live Hyperliquid carry verdicts + basis & L2 depth
- *   carry-intel anomalies             $0.02 — 177-market extreme funding & mark-vs-oracle dislocations
- *   carry-intel baseLendingMarkets    $0.02 — granular per-pool Base Morpho/Aave borrow & supply table
- *   carry-intel jupiterLendHeat       $0.02 — Solana Jupiter Lend 89-vault liquidation heat summary
- *   carry-intel jupiterLendVaults     $0.02 — full 89-vault Solana Jupiter Lend risk array
- *   carry-intel opportunities         $0.03 — full-universe spot-hedgeable carry scan + payback days
- *   carry-intel alphaBundle           $0.03 — unified verdicts + top vaults + top HL anomalies
- *   carry-intel stressAudit           $0.35 — cross-venue portfolio stress audit (-10%/-25%/-50% shocks)
- *   carry-intel institutionalDossier  $0.85 — full cross-venue correlation & Kelly sizing dossier
- *   carry-intel free                  $0.00 — previous published digest (no wallet needed)
- *   carry-intel balance                     — buyer float (USDC) via public Solana RPC
- *   carry-intel mcp-config                  — print canonical xyz.defi402/carry-intel MCP config
- *   carry-intel license                     — print current license terms (<$10M / >=$10M / Whitelabel)
+ *   carry-intel tokenPrice            $0.002 — fast live crypto token USD price, spread, OI & funding
+ *   carry-intel webMarkdown           $0.005 — SSRF-safe HTML -> LLM-ready Markdown converter
+ *   carry-intel tokenRisk             $0.01  — multi-chain token rug-check & execution-safety verdict
+ *   carry-intel hyperliquidScreener   $0.01  — Hyperliquid funding-rate, carry & dislocation screener
+ *   carry-intel digest                $0.01  — latest daily settled-prints digest
+ *   carry-intel pretradeGate          $0.01  — Hyperliquid basis/L2 + Base/Solana pre-trade safety gate
+ *   carry-intel baseLendingRisk       $0.01  — Base Morpho Blue + Aave V3 utilization & LLTV cliffs
+ *   carry-intel diagnose              $0.01  — live SSRF-safe x402 v2 compliance auditor
+ *   carry-intel verdicts              $0.01  — live Hyperliquid carry verdicts + basis & L2 depth
+ *   carry-intel jupiterLendHeat       $0.01  — Solana Jupiter Lend 89-vault liquidation heat summary
+ *   carry-intel mcpAudit              $0.02  — live MCP server token-bloat, TDQS & security auditor
+ *   carry-intel anomalies             $0.02  — 177-market extreme funding & mark-vs-oracle dislocations
+ *   carry-intel baseLendingMarkets    $0.02  — granular per-pool Base Morpho/Aave borrow & supply table
+ *   carry-intel jupiterLendVaults     $0.02  — full 89-vault Solana Jupiter Lend risk array
+ *   carry-intel hubBrief              $0.02  — converged x402.help Agent Hub brief & routing matrix
+ *   carry-intel providers             $0.02  — empirical Grade-A mainnet x402 provider directory
+ *   carry-intel opportunities         $0.03  — full-universe spot-hedgeable carry scan + payback days
+ *   carry-intel alphaBundle           $0.03  — unified verdicts + top vaults + top HL anomalies
+ *   carry-intel stressAudit           $0.35  — cross-venue portfolio stress audit (-10%/-25%/-50% shocks)
+ *   carry-intel fullStackAudit        $0.49  — multi-endpoint x402 v2 full-stack audit & patches
+ *   carry-intel scaffold              $0.49  — generate Grade-A (100/100) x402 v2 server scaffold
+ *   carry-intel institutionalDossier  $0.85  — full cross-venue correlation & Kelly sizing dossier
+ *   carry-intel free                  $0.00  — previous published digest (no wallet needed)
+ *   carry-intel balance                      — buyer float (USDC) via public Solana RPC
+ *   carry-intel mcp-config                   — print canonical xyz.defi402/carry-intel MCP config
+ *   carry-intel license                      — print current license terms (<$10M / >=$10M / Whitelabel)
  *
  * Wallet: JSON array of 32/64 bytes (Solana keypair). Path via CARRY_WALLET env or --wallet flag.
- * Default: ~/.carry-intel/wallet.json. Want 15 free calls with no wallet? POST https://api.defi402.xyz/signup/free-key
+ * Default: ~/.carry-intel/wallet.json. No wallet? Pay via Apple Pay / Debit Card ($2–$7,500) at
+ * https://carryintel.xyz/checkout/trial-7d or mint 15 free calls via POST https://api.defi402.xyz/signup/free-key
  */
 import fs from 'fs';
 import os from 'os';
@@ -82,29 +92,37 @@ async function main() {
   const wp = walletPath(args);
 
   if (!cmd || cmd === 'help') {
-    console.log(`carry-intel — Hyperliquid carry, Base Morpho/Aave & Solana Jupiter Lend intelligence via x402 v2
+    console.log(`carry-intel — 22 paid routes ($0.002–$0.85) via x402 v2 (Base + Solana USDC) or Apple Pay / Debit Card
 
-  free                  $0.00  previous published settled-prints digest (zero auth)
-  digest                $0.01  latest daily settled-prints funding digest (markdown)
-  pretradeGate          $0.01  Hyperliquid basis/L2 & Base/Solana pre-trade safety gate
-  baseLendingRisk       $0.01  Base Morpho Blue + Aave V3 utilization & LLTV cliffs
-  diagnose              $0.01  SSRF-safe x402 v2 compliance auditor (A-F)
-  verdicts              $0.02  live Hyperliquid carry verdicts + basis & L2 depth
-  anomalies             $0.02  177-market extreme funding & mark-vs-oracle dislocations
-  baseLendingMarkets    $0.02  per-pool Base Morpho Blue & Aave V3 borrow/supply table
-  jupiterLendHeat       $0.02  Solana Jupiter Lend 89-vault liquidation heat summary
-  jupiterLendVaults     $0.02  full 89-vault Solana Jupiter Lend risk array
-  hubBrief              $0.02  x402.help Agent Hub brief & routing matrix
-  providers             $0.02  empirical Grade-A mainnet x402 provider directory
-  opportunities         $0.03  full-universe spot-hedgeable carry scan + payback days
-  alphaBundle           $0.03  unified verdicts + top vaults + top HL anomalies
-  stressAudit           $0.35  cross-venue portfolio stress audit (-10%/-25%/-50% shocks)
-  institutionalDossier  $0.85  full cross-venue correlation & Kelly sizing dossier
-  balance                      buyer float (USDC) via public Solana RPC
-  mcp-config                   JSON config for canonical xyz.defi402/carry-intel MCP
-  license                      data license terms (<$10M Free / >=$10M Commercial / Whitelabel)
+  free                  $0.00   previous published settled-prints digest (zero auth)
+  tokenPrice            $0.002  fast live crypto token USD price, spread, OI & funding
+  webMarkdown           $0.005  SSRF-safe HTML -> LLM-ready Markdown converter
+  tokenRisk             $0.01   multi-chain token rug-check & execution-safety verdict
+  hyperliquidScreener   $0.01   Hyperliquid funding-rate, carry & dislocation screener
+  digest                $0.01   latest daily settled-prints funding digest (markdown)
+  pretradeGate          $0.01   Hyperliquid basis/L2 & Base/Solana pre-trade safety gate
+  baseLendingRisk       $0.01   Base Morpho Blue + Aave V3 utilization & LLTV cliffs
+  diagnose              $0.01   SSRF-safe x402 v2 compliance auditor (A-F)
+  verdicts              $0.01   live Hyperliquid carry verdicts + basis & L2 depth
+  jupiterLendHeat       $0.01   Solana Jupiter Lend 89-vault liquidation heat summary
+  mcpAudit              $0.02   live MCP server token-bloat, TDQS & security auditor
+  anomalies             $0.02   177-market extreme funding & mark-vs-oracle dislocations
+  baseLendingMarkets    $0.02   per-pool Base Morpho Blue & Aave V3 borrow/supply table
+  jupiterLendVaults     $0.02   full 89-vault Solana Jupiter Lend risk array
+  hubBrief              $0.02   x402.help Agent Hub brief & routing matrix
+  providers             $0.02   empirical Grade-A mainnet x402 provider directory
+  opportunities         $0.03   full-universe spot-hedgeable carry scan + payback days
+  alphaBundle           $0.03   unified verdicts + top vaults + top HL anomalies
+  stressAudit           $0.35   cross-venue portfolio stress audit (-10%/-25%/-50% shocks)
+  fullStackAudit        $0.49   multi-endpoint x402 v2 full-stack audit & patches
+  scaffold              $0.49   generate Grade-A (100/100) x402 v2 server scaffold
+  institutionalDossier  $0.85   full cross-venue correlation & Kelly sizing dossier
+  balance                       buyer float (USDC) via public Solana RPC
+  mcp-config                    JSON config for canonical xyz.defi402/carry-intel MCP
+  license                       data license terms (<$10M Free / >=$10M Commercial / Whitelabel)
 
 Env: CARRY_WALLET (keypair JSON path, default ~/.carry-intel/wallet.json)
+No Wallet Needed: Apple Pay / Debit Card ($2–$7,500) at https://carryintel.xyz/checkout/trial-7d
 15 Free Calls (No Wallet): POST ${BASE}/signup/free-key
 Free Sample: ${BASE}/carry/digest/free — no payment needed.`);
     return;
